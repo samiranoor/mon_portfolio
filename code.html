@@ -1,0 +1,68 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Afficher le code d'un TP</title>
+    <link rel="stylesheet" href="style.css">
+    <style>
+        .code-viewer { max-width: 1100px; margin: 2rem auto; padding: 1rem; background: #111; color: #eee; border-radius: 8px; overflow: auto; }
+        .code-viewer pre { white-space: pre-wrap; word-break: break-word; font-family: Consolas, Monaco, 'Andale Mono', 'Ubuntu Mono', monospace; font-size: 0.87rem; line-height: 1.4; }
+        .meta { margin-bottom: 1rem; }
+        .meta a { margin-right: 1rem; }
+        .error { color: #f66; }
+    </style>
+</head>
+<body>
+    <nav class="navbar">
+        <div class="container">
+            <div class="logo">Samira</div>
+            <ul class="nav-links">
+                <li><a href="index.html">← Retour au portfolio</a></li>
+            </ul>
+        </div>
+    </nav>
+
+    <section class="projects">
+        <div class="container">
+            <h2>Affichage du code</h2>
+            <div class="code-viewer">
+                <div class="meta" id="meta"></div>
+                <pre id="code">Chargement...</pre>
+            </div>
+        </div>
+    </section>
+
+    <script>
+        function escapeHtml(str) {
+            return str.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
+        }
+
+        const params = new URLSearchParams(location.search);
+        const file = params.get('file');
+        const meta = document.getElementById('meta');
+        const code = document.getElementById('code');
+
+        if (!file) {
+            meta.innerHTML = '<p class="error">Aucun fichier spécifié. Retournez au portfolio et réessayez.</p>';
+            code.textContent = '';
+        } else {
+            const safeFile = file.replace(/\.\./g, '');
+            const normalized = safeFile;
+            meta.innerHTML = `<strong>Fichier affiché :</strong> ${escapeHtml(normalized)} <a href="${encodeURI(normalized)}" target="_blank">Ouvrir le projet (rendu)</a>`;
+            fetch(normalized)
+                .then(resp => {
+                    if (!resp.ok) throw new Error(`Impossible de charger le fichier (${resp.status})`);
+                    return resp.text();
+                })
+                .then(text => {
+                    code.textContent = text;
+                })
+                .catch(err => {
+                    meta.innerHTML += `<p class="error">Erreur : ${escapeHtml(err.message)}</p>`;
+                    code.textContent = '';
+                });
+        }
+    </script>
+</body>
+</html>
